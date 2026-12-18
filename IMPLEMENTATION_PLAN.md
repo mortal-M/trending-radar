@@ -93,7 +93,7 @@ Docker 不改善网络；两条更新通道都依赖 GitHub，不能保证国内
 - 已设置 origin，`git ls-remote origin` 成功且仓库为空；发布前再次运行 23 项测试及 diff 检查通过。
 - 下一步提交并推送实现，再验证工作流与实际云端数据。未上传 `.env`、SQLite 或本地数据。
 
-### P4 当前阻塞：本机 Git 尚未登录
+### P4 历史阻塞：本机 Git 尚未登录（已解决）
 
 - 实现已保存为本地提交 `6b6049e`，`git push -u origin main` 失败：`could not read Username for 'https://github.com': terminal prompts disabled`。
 - 原因：浏览器登录不等于终端 Git 已授权，当前没有可用的 HTTPS Git 凭据。代码尚未上传，云端任务尚未运行。
@@ -102,3 +102,15 @@ Docker 不改善网络；两条更新通道都依赖 GitHub，不能保证国内
 
 - 官方 API 发布资产下载持续缓慢，已停止；Homebrew 单包信息获取成功，但 ghcr.io 下载包 TLS 握手超时。未安装不完整工具，未修改 GitHub 权限或上传代码。决定暂停推送及其依赖步骤，请用户在本机安装 GitHub CLI 并完成浏览器登录后恢复。
 - 用户本机操作：`brew install gh`，然后 `gh auth login --hostname github.com --git-protocol https --web --scopes workflow`，最后 `gh auth setup-git`。账号授权由用户在 GitHub 官方页面完成，不在聊天中提供密码或 Token。
+
+### P4 云端实跑恢复
+
+- 用户已完成 GitHub CLI 安装与浏览器授权、Git 凭据配置，并关闭临时代理。验证登录账号为 mortal-M。
+- 在移除代理环境变量的进程中，`git push -u origin main` 成功，远程主分支已建立。云端权限验证与首次任务正在进行。
+- 本地 `.env` 已填写 CLOUD_REPOSITORY=mortal-M/trending-radar；尚待首次快照成功后重建容器。
+
+### P4 首轮云端任务失败：GitHub 发布端内部错误
+
+- 首轮任务：<https://github.com/mortal-M/trending-radar/actions/runs/50321028061>。
+- 安装依赖、23 项测试、读取旧快照和收集全部通过；发布 data 分支时远程返回 `Internal Server Error`，任务标记失败，不宣称完成上线。
+- 已向用户报告。决定：在快照发布步骤加入最多 3 次推送重试（5/10 秒间隔），不强推、不扩大权限，再次运行真实任务验证。重复推送相同提交可安全处理远程实际已接收但返回失败的情况。

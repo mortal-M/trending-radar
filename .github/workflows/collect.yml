@@ -57,5 +57,15 @@ jobs:
           git add snapshot.json
           if ! git diff --cached --quiet; then
             git commit -m 'Update Trending snapshot'
-            git push origin HEAD:refs/heads/data
+            # Transient GitHub errors may occur even after accepting the objects.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:refs/heads/data; then
+                exit 0
+              fi
+              if [ "$attempt" -lt 3 ]; then
+                sleep "$((attempt * 5))"
+              fi
+            done
+            echo 'Snapshot publication failed after 3 attempts' >&2
+            exit 1
           fi
