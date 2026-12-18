@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trending Radar · 开源风向标</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/">◉ <span>Trending Radar</span></a><span class="header-note">开源世界，值得发现</span></header>
+<main>
+<section class="hero"><span class="eyebrow">THE OPEN SOURCE PULSE</span><h1>发现下一个<span>值得关注的项目。</span></h1><p>追踪 GitHub 官方 Trending，看看开发者们正在为什么而兴奋。</p></section>
+<section class="board" aria-label="GitHub 热门项目">
+<div class="toolbar"><div class="tabs" aria-label="时间范围"><button data-since="daily" aria-pressed="true">今天</button><button data-since="weekly" aria-pressed="false">本周</button><button data-since="monthly" aria-pressed="false">本月</button></div><div class="actions"><label for="language">编程语言</label><select id="language"><option value="">全部语言</option><option>Python</option><option>TypeScript</option><option>JavaScript</option><option>Go</option><option>Rust</option><option>Java</option><option>C++</option><option>Shell</option></select><button id="refresh">↻ 刷新</button></div></div>
+<div class="status" role="status" aria-live="polite" id="status">正在连接 GitHub…</div>
+<div id="warning" role="alert" hidden></div>
+<div id="list" aria-busy="true"></div>
+</section>
+<footer><span>数据来自 GitHub Trending · 每 10 分钟检查更新</span><span>保持好奇，持续创造 ↗</span></footer>
+</main>
+</body></html>
