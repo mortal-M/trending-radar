@@ -1,7 +1,9 @@
-FROM python:3.11-slim
+ARG PYTHON_IMAGE=python:3.11-slim
+FROM ${PYTHON_IMAGE}
 WORKDIR /app
 COPY requirements.lock.txt .
-RUN pip install --no-cache-dir -r requirements.lock.txt && useradd --create-home app
+ARG PIP_INDEX_URL=https://pypi.org/simple
+RUN pip install --no-cache-dir --timeout 60 --retries 3 --index-url "$PIP_INDEX_URL" -r requirements.lock.txt && useradd --create-home app
 COPY app ./app
 RUN mkdir /app/data && chown app:app /app/data
 USER app

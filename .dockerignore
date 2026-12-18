@@ -3,3 +3,9 @@
 data
 __pycache__
 work
+.env
+.env.*
+tests
+.github
+scripts
+IMPLEMENTATION_PLAN.md

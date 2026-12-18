@@ -48,7 +48,8 @@ async function load(quiet = false) {
       return row;
     });
     list.replaceChildren(...rows);
-    statusLine.textContent = `${labels[selected]}趋势 · ${rows.length} 个项目 · 上次同步 ${new Date(data.synced_at).toLocaleString('zh-CN')} ${data.stale ? '· 缓存数据' : ''}`;
+    const origin = data.delivery === 'cloud' ? '云端采集' : '本机直连';
+    statusLine.textContent = `${labels[selected]}趋势 · ${rows.length} 个项目 · 数据采集于 ${new Date(data.synced_at).toLocaleString('zh-CN')} · ${origin}${data.refreshing ? ' · 后台更新中' : data.stale ? ' · 降级数据' : ''}`;
     if (data.warning) {warning.textContent=data.warning;warning.hidden=false;}
   } catch (error) {
     if (request !== version || error.name === 'AbortError') return;
@@ -68,3 +69,8 @@ document.querySelector('#language').addEventListener('change',()=>load());
 refresh.addEventListener('click',()=>load());
 setInterval(()=>{if(!document.hidden && !refresh.disabled) load(true);},60000);
 load();
+fetch('/api/status').then(r=>r.json()).then(data=>{
+  document.querySelector('#mode').textContent = data.cloud_configured
+    ? '云端快照优先 · 本机直连备用 · 本地缓存保底'
+    : '本机直连模式 · 云端仓库待配置 · 本地缓存保底';
+}).catch(()=>{});

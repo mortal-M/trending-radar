@@ -1,0 +1,33 @@
+services:
+  radar:
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.11-slim}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    image: trending-radar:local
+    ports:
+      - "127.0.0.1:${RADAR_PORT:-8000}:8000"
+    environment:
+      CLOUD_REPOSITORY: ${CLOUD_REPOSITORY:-}
+      CLOUD_BRANCH: ${CLOUD_BRANCH:-data}
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-600}
+      TRENDING_DB: /app/data/cache.sqlite3
+    volumes:
+      - trending-data:/app/data
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  trending-data:
